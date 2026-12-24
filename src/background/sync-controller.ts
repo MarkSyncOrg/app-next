@@ -496,7 +496,7 @@ export function initSyncController(): void {
     }
   }
 
-  /** Push local edits; on a conflict, pull so the device converges on remote state. */
+  /** Push local edits; on a conflict, reconcile with a three-way merge. */
   async function pushLocalChanges(event: BookmarkEvent): Promise<void> {
     try {
       await withLock('pushLocalChanges', async () => {
@@ -521,17 +521,20 @@ export function initSyncController(): void {
       });
     } catch (error) {
       if (error instanceof SyncConflictError) {
-        await log.warn('Push conflicted with a newer server copy; pulling to converge', { event });
+        await log.warn('Push conflicted with a newer server copy; reconciling changes', { event });
         try {
-          await withLock('convergencePull', () =>
+          await withLock('conflictReconciliation', () =>
             applyRemote(() =>
-              log.operation('Convergence pull', () => engine.pull(), { successLevel: 'info' }),
+              log.operation('Conflict reconciliation', () => engine.sync(), {
+                successLevel: 'info',
+                summarise: (outcome) => ({ outcome, detail: SYNC_OUTCOME_MESSAGES[outcome] }),
+              }),
             ),
           );
-        } catch (pullError) {
-          await log.warn('Convergence pull failed; the periodic sync will retry', {
+        } catch (reconcileError) {
+          await log.warn('Conflict reconciliation failed; the periodic sync will retry', {
             event,
-            ...errorTag(pullError),
+            ...errorTag(reconcileError),
           });
         }
         return;
