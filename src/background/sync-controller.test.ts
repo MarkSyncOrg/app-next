@@ -204,6 +204,7 @@ function createFakeService() {
 
 /** The other device: a real engine over an in-memory bookmark tree. */
 function createOtherDevice() {
+  const store = new SyncStore(new MemoryStorageArea());
   let tree: Bookmark[] = [];
   const provider: BookmarkProvider = {
     getBookmarks: () => Promise.resolve(structuredClone(tree)),
@@ -214,8 +215,9 @@ function createOtherDevice() {
   };
   const other = () => tree.find(({ title }) => title === BookmarkContainer.Other)!.children!;
   return {
+    store,
     engine: new SyncEngine({
-      store: new SyncStore(new MemoryStorageArea()),
+      store,
       provider,
       appVersion: '2.0.0',
     }),
@@ -292,5 +294,43 @@ describe('sync controller', () => {
     // The merge has to reach the service too, not just this browser.
     await remote.engine.pull();
     expect(remote.otherTitles().sort()).toEqual(everyEdit);
+  });
+
+  it('keeps the bookmarklets of another device when it uploads with the option off', async () => {
+    const service = createFakeService();
+    vi.stubGlobal('fetch', service.fetch);
+    const local = createFakeBrowser();
+    vi.doMock('wxt/browser', () => ({ browser: local.browser }));
+    const { initSyncController } = await import('./sync-controller');
+
+    initSyncController();
+    const { syncId } = await local.send<{ syncId: string }>({
+      type: 'enableNewSync',
+      serviceUrl: SERVICE_URL,
+      password: PASSWORD,
+      direction: 'two-way',
+    });
+    const remote = createOtherDevice();
+    await remote.store.setSettings({ syncBookmarklets: true });
+    await remote.engine.enableExistingSync(SERVICE_URL, syncId, PASSWORD);
+    remote.add('Bookmarklet', 'javascript:void(0)');
+    await remote.engine.push();
+
+    await local.send({ type: 'sync' });
+    expect(local.otherTitles()).toEqual([]);
+    await local.browser.bookmarks.create({
+      parentId: '2',
+      title: 'Local edit',
+      url: 'https://local.example/',
+    });
+    await local.send({ type: 'sync' });
+
+    await remote.engine.pull();
+    expect(remote.otherTitles().sort()).toEqual(['Bookmarklet', 'Local edit']);
+
+    // Turning the option on brings it in, though the service has not changed since.
+    await local.send({ type: 'setSettings', settings: { syncBookmarklets: true } });
+    await local.send({ type: 'sync' });
+    expect(local.otherTitles().sort()).toEqual(['Bookmarklet', 'Local edit']);
   });
 });

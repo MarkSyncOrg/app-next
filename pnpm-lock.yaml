@@ -12,8 +12,8 @@ importers:
   .:
     dependencies:
       '@marksyncorg/core':
-        specifier: 0.7.2
-        version: 0.7.2
+        specifier: 0.8.0
+        version: 0.8.0
     devDependencies:
       '@eslint/js':
         specifier: 10.0.1
@@ -193,8 +193,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@marksyncorg/core@0.7.2':
-    resolution: {integrity: sha512-5nDkG/Ftju9mT/UuZWuj8XjGao1ItNjt7QrJVBPo/lpR57EMVuvV4DnZOL7AdXqyK1xFhp8jbxB3PQcfA9ELpg==, tarball: https://npm.pkg.github.com/download/@marksyncorg/core/0.7.2/c29f1cd9161adfaad1937740291191d205b1e491}
+  '@marksyncorg/core@0.8.0':
+    resolution: {integrity: sha512-UBOmdwpkjUuCAnzgvwGbZdjWBZan0UkBUOlyexhS3hEsHT6f7YoHrpMPp1j+Cq0wnmBHye1WOTcS2bFK5q2zfA==, tarball: https://npm.pkg.github.com/download/@marksyncorg/core/0.8.0/e9a05bd40ee6b5d2cda1bbb039239264be824913}
     engines: {node: '>=22', pnpm: '>=11'}
 
   '@napi-rs/wasm-runtime@1.2.6':
@@ -1730,7 +1730,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@marksyncorg/core@0.7.2':
+  '@marksyncorg/core@0.8.0':
     dependencies:
       lzutf8: 0.6.3(patch_hash=347c9ab36a95960c609598314a36929e2e455b7522325688195bf28c27cc22c5)
       openapi-fetch: 0.17.0
