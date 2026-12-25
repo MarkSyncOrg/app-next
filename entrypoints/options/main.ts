@@ -135,10 +135,11 @@ function renderBookmarkletHint(): void {
   const explanation = bookmarkletCheck.checked
     ? 'Bookmarklets (javascript: and data: addresses) are uploaded with everything else. ' +
       'They run whatever they contain when opened, so anyone who can write this sync can ' +
-      'put one in your bookmarks. Turn it on everywhere: a device that has it off removes ' +
-      'them from the sync the next time it uploads.'
+      'put one in your bookmarks. Devices that have it off leave them in the sync, but ' +
+      'devices with an older MarkSync version still remove them, so update those first.'
     : 'Bookmarklets (javascript: and data: addresses) stay on this device: they run whatever ' +
-      'they contain when opened, so they are not uploaded unless you ask. Everything else, ' +
+      'they contain when opened, so they are not uploaded unless you ask. The ones other ' +
+      'devices put in the sync stay there and are not added to this browser. Everything else, ' +
       'including chrome://, about: and file:// bookmarks, is synced.';
   bookmarkletHint.textContent = explanation;
   void showExcludedCount(explanation);

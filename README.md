@@ -83,9 +83,10 @@ on the device that holds them unless **Sync bookmarklets** is turned on, and the
 page says how many bookmarks are currently being held back rather than leaving the
 exclusion invisible.
 
-That setting belongs on every device or none: a device that has it off sanitises
-bookmarklets out of the tree it holds, so its next upload removes them from the sync for
-everyone. The same is true of any client that predates this option.
+The setting is per device. A device that has it off does not add the sync's bookmarklets to
+its browser, but keeps them in the sync when it uploads; turning it on brings them in. That
+needs core 0.8.0 on every device: one with an older version, or another xBrowserSync client
+that filters them out, still removes them from the sync for everyone when it uploads.
 
 Rendering is a separate question with a narrower answer, and the split lives in core
 (`isSyncableBookmarkUrl` against `isSafeBookmarkUrl`, see its SECURITY.md). Nothing here
